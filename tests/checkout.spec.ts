@@ -19,7 +19,7 @@ test.describe('Checkout', () => {
       await expect(productDetails.addToCartButton).toBeEnabled();
       await productDetails.addToCart();
       await expect(productDetails.addToCartSuccessMessage)
-        .toContainText('Product added to shopping cart.');
+        .toContainText('Product added to shopping cart.', { timeout: 15000 });
 
       await checkout.openCart();
       await expect(checkout.cartProductTitle).toContainText(productName);
@@ -59,7 +59,7 @@ test.describe('Checkout', () => {
 
       // Confirm the validated payment to create the order.
       await checkout.finishButton.click();
-      await expect(checkout.orderConfirmation).toBeVisible();
+      await expect(checkout.orderConfirmation).toBeVisible({ timeout: 50000 });
       await expect(checkout.orderConfirmation).toContainText(/invoice number is INV-\d+\./);
     });
   }

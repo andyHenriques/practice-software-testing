@@ -40,16 +40,4 @@ export class LoginPage {
     await this.passwordInput.fill(password);
     await this.loginSubmitButton.click();
   }
-
-  async submitEmptyCredentials(): Promise<void> {
-    await this.open();
-    await this.loginSubmitButton.click();
-  }
-
-  async submitCredentials(email: string, password: string): Promise<void> {
-    await this.open();
-    await this.emailInput.fill(email);
-    await this.passwordInput.fill(password);
-    await this.loginSubmitButton.click();
-  }
 }

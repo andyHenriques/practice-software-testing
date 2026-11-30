@@ -3,41 +3,43 @@ import { LoginPage } from '../_docker/pages/LoginPage';
 import { loginUsers } from '../test-data/loginUsers';
 
 test.describe('Login Feature', () => {
-  // Run the same login check for each account and expected result in the test data.
   for (const user of loginUsers) {
-    test(`Login: ${user.name}`, async ({ page }) => {
+    test(`signs in: ${user.name}`, async ({ page }) => {
       const loginPage = new LoginPage(page);
       await loginPage.signIn(user.username, user.password);
 
       if (user.isValid) {
-        // Customers and admins should land on their own expected page.
-        await expect(loginPage.userTitle)
-          .toHaveText(user.expectedTitle, { timeout: 15000 });
+        await expect(loginPage.userTitle).toHaveText(user.expectedTitle, { timeout: 15000 });
+        await expect(loginPage.errorMessage).toBeHidden();
       } else {
-        // Bad credentials should show an authentication error, not a validation error.
-        await expect(loginPage.errorMessage).toContainText('Invalid email or password', { timeout: 15000 });
+        await expect(loginPage.errorMessage)
+          .toContainText('Invalid email or password');
+        await expect(loginPage.emailError).toBeHidden();
+        await expect(loginPage.passwordError).toBeHidden();
+        await expect(loginPage.userTitle).toBeHidden();
       }
     });
   }
 
   test('shows required field validation for empty credentials', async ({ page }) => {
     const loginPage = new LoginPage(page);
-    await loginPage.submitEmptyCredentials();
+    await loginPage.open();
+    await loginPage.loginSubmitButton.click();
 
-    // Both required fields should be marked invalid when the form is submitted empty.
-    await expect(loginPage.emailError).toBeVisible();
-    await expect(loginPage.passwordError).toBeVisible();
+    await expect(loginPage.emailError).toHaveText('Email is required');
+    await expect(loginPage.passwordError).toHaveText('Password is required');
     await expect(loginPage.invalidEmailInput).toBeVisible();
     await expect(loginPage.invalidPasswordInput).toBeVisible();
   });
 
   test('rejects malformed email and a password below the minimum length', async ({ page }) => {
     const loginPage = new LoginPage(page);
-    // Two characters is below the UI's three-character password minimum.
-    await loginPage.submitCredentials('not-an-email', 'ab');
+    await loginPage.signIn('not-an-email', 'ab');
 
-    await expect(loginPage.emailError).toBeVisible();
-    await expect(loginPage.passwordError).toBeVisible();
+    await expect(loginPage.emailError).toHaveText('Email format is invalid');
+    await expect(loginPage.passwordError).toHaveText('Password length is invalid');
+    await expect(loginPage.invalidEmailInput).toBeVisible();
+    await expect(loginPage.invalidPasswordInput).toBeVisible();
     await expect(loginPage.errorMessage).toBeHidden();
   });
 });
